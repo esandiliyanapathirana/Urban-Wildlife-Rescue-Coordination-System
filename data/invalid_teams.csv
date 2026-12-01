@@ -1,0 +1,6 @@
+teamId,members,animalCategories,skills,equipment,status,maxIncidents
+T10,Ann;Bob,BIRD,bird handling,animal carrier,AVAILABLE,2
+T11,Cara,FISH,fish handling,net,AVAILABLE,2
+T12,Dan,MAMMAL,mammal handling,animal carrier,AVAILABLE
+T13,Eve,MAMMAL,mammal handling,animal carrier,AVAILABLE,many
+T10,Zed,BIRD,bird handling,animal carrier,AVAILABLE,2

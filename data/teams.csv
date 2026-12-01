@@ -1,0 +1,5 @@
+teamId,members,animalCategories,skills,equipment,status,maxIncidents
+T01,Nimal;Kasun,BIRD,bird handling,animal carrier;climbing equipment,AVAILABLE,2
+T02,Sunil;Amali,MAMMAL,mammal handling,animal carrier;protective gloves,AVAILABLE,2
+T03,Ruwan;Dilani,REPTILE,reptile handling,animal carrier;snake hook,AVAILABLE,1
+T04,Kamal,MAMMAL;BIRD,mammal handling;bird handling,animal carrier,UNAVAILABLE,1

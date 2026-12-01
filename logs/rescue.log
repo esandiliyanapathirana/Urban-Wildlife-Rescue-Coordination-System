@@ -1,0 +1,14 @@
+Dec 01, 2026 10:34:26 PM util.AppLogger info
+INFO: Team registered: T01
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Team registered: T02
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Team registered: T03
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Incident reported: INC001 priority=CRITICAL status=REPORTED
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Incident reported: INC002 priority=MEDIUM status=PENDING_ASSIGNMENT
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Incident reported: INC003 priority=LOW status=REPORTED
+Dec 01, 2026 10:34:27 PM util.AppLogger info
+INFO: Team T01 assigned to incident INC001

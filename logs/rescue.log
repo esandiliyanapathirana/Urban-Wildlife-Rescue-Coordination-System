@@ -12,3 +12,25 @@ Dec 01, 2026 10:34:27 PM util.AppLogger info
 INFO: Incident reported: INC003 priority=LOW status=REPORTED
 Dec 01, 2026 10:34:27 PM util.AppLogger info
 INFO: Team T01 assigned to incident INC001
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Team registered: T01
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Team registered: T02
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Team registered: T03
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Team registered: T04
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Loaded 4 teams from data/teams.csv
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Loaded 5 incidents from data/incidents.csv
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Incident reported: INC006 priority=CRITICAL status=REPORTED
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Incident reported: INC008 priority=MEDIUM status=REPORTED
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Incident reported: INC007 priority=MEDIUM status=REPORTED
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Incident reported: INC009 priority=MEDIUM status=REPORTED
+Dec 02, 2026 2:05:43 AM util.AppLogger info
+INFO: Incident reported: INC010 priority=MEDIUM status=REPORTED

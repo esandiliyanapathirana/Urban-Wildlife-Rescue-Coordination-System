@@ -1,6 +1,6 @@
 incidentId,animalType,species,condition,location,animalCount,immediateDanger,requiredEquipment,reporterContact,priorityScore,priorityLevel,status,assignedTeamId
 INC001,BIRD,Crow,INJURED,Galle Road| Colombo 03,1,true,climbing equipment,0771234567,79,CRITICAL,ASSIGNED,T01
-INC002,MAMMAL,Dog,TRAPPED,Drain near Borella,1,false,,0712345678,34,MEDIUM,REPORTED,
+INC002,MAMMAL,Dog,TRAPPED,Drain near Borella,1,false,,0712345678,34,MEDIUM,PENDING_ASSIGNMENT,
 INC003,REPTILE,Monitor Lizard,DISPLACED,Garden in Nugegoda,1,false,snake hook,0701112222,19,LOW,COMPLETED,T03
 INC004,BIRD,Heron,ABANDONED,Tree at Kandy Lake,3,false,thermal camera,0759998888,42,MEDIUM,PENDING_ASSIGNMENT,
-INC005,MAMMAL,Fox,INJURED,Baseline Road| Colombo 09,2,true,animal carrier,0765554444,83,CRITICAL,REPORTED,
+INC005,MAMMAL,Fox,INJURED,Baseline Road| Colombo 09,2,true,animal carrier,0765554444,83,CRITICAL,PENDING_ASSIGNMENT,

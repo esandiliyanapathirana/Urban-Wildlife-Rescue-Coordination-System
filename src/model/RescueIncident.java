@@ -47,7 +47,7 @@ public class RescueIncident implements Comparable<RescueIncident> {
         this.reporterContact = reporterContact;
         this.priorityScore = 0;
         this.priorityLevel = PriorityLevel.LOW;
-        this.status = IncidentStatus.REPORTED;
+        this.status = IncidentStatus.PENDING_ASSIGNMENT;
         this.assignedTeamId = "";
     }
 

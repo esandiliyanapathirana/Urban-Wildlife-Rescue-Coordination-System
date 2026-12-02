@@ -70,21 +70,16 @@ public class IncidentManager {
     // Main workflow for a brand new incident
     public synchronized void reportIncident(RescueIncident incident) throws DuplicateIncidentException {
         addIncident(incident);
-        calculator.assess(incident); // Calculates priority as Critical, High and Low
-
-        // If no team is currently qualified or available, mark as PENDING_ASSIGNMENT; otherwise REPORTED
-        if (matcher.findSuitableTeams(incident, getAllTeams()).isEmpty()) {
-            incident.setStatus(IncidentStatus.PENDING_ASSIGNMENT);
-        } else {
-            incident.setStatus(IncidentStatus.REPORTED);
-        }
+        calculator.assess(incident);
+        incident.setStatus(IncidentStatus.PENDING_ASSIGNMENT);
         AppLogger.info("Incident reported: " + incident.getIncidentId() + " priority="
                 + incident.getPriorityLevel() + " status=" + incident.getStatus());
     }
 
     // Re links busy teams when loading saved data from a file on startup
     public synchronized void restoreAssignment(RescueIncident incident) {
-        if (incident.getStatus() == IncidentStatus.ASSIGNED) {
+        if (incident.getStatus() == IncidentStatus.ASSIGNED
+                || incident.getStatus() == IncidentStatus.IN_PROGRESS) {
             RescueTeam team = teams.get(incident.getAssignedTeamId());
             if (team != null) {
                 team.assignIncident(); // Marks the team as busy
@@ -101,17 +96,10 @@ public class IncidentManager {
         return incident;
     }
 
-    // Searches for qualified teams for an incident and refreshes its status based on availability
+    // Searches for qualified teams for an incident
     public synchronized List<RescueTeam> findSuitableTeams(String incidentId) throws RescueException {
         RescueIncident incident = getIncident(incidentId);
-        List<RescueTeam> result = matcher.findSuitableTeams(incident, getAllTeams());
-
-        // Only update status if the incident hasn't been assigned or completed yet
-        if (incident.getStatus() == IncidentStatus.REPORTED
-                || incident.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
-            incident.setStatus(result.isEmpty() ? IncidentStatus.PENDING_ASSIGNMENT : IncidentStatus.REPORTED);
-        }
-        return result;
+        return matcher.findSuitableTeams(incident, getAllTeams());
     }
 
     // Validates all rules and assigns a rescue team to an incident
@@ -183,7 +171,7 @@ public class IncidentManager {
     public synchronized List<RescueIncident> getUnassignedIncidents() {
         List<RescueIncident> list = new ArrayList<>();
         for (RescueIncident i : getAllIncidents()) {
-            if (i.getStatus() == IncidentStatus.REPORTED || i.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
+            if (i.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
                 list.add(i);
             }
         }

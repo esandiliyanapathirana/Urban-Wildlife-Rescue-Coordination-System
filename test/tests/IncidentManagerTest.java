@@ -36,7 +36,7 @@ class IncidentManagerTest {
         manager.registerTeam(TestHelper.birdTeam("T1", TeamStatus.AVAILABLE, 1));
         RescueIncident i = TestHelper.birdIncident("INC001", AnimalCondition.INJURED, "Main Road", 1, true, List.of());
         manager.reportIncident(i);
-        assertEquals(IncidentStatus.REPORTED, i.getStatus());
+        assertEquals(IncidentStatus.PENDING_ASSIGNMENT, i.getStatus());
         assertEquals(PriorityLevel.CRITICAL, i.getPriorityLevel());
     }
 

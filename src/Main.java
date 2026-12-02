@@ -1,23 +1,17 @@
-import concurrency.ConcurrentProcessor;
-import ExceptionClasses.FileOperationException;
 import io.FileManager;
+import model.RescueCoordinator;
 import service.IncidentManager;
+import ui.ConsoleMenu;
 
-// Tests the concurrency classes
+// Starts the Urban Wildlife Rescue Coordination System
 public class Main {
     public static void main(String[] args) {
+        // Set up the core services for incidents, file storage, and team assignment
         IncidentManager manager = new IncidentManager();
         FileManager fileManager = new FileManager();
+        RescueCoordinator coordinator = new RescueCoordinator("C01", "Coordinator");
 
-        try {
-            fileManager.loadTeams("data/teams.csv", manager);
-            fileManager.loadIncidents("data/incidents.csv", manager);
-        } catch (FileOperationException e) {
-            System.out.println("File error: " + e.getMessage());
-            return;
-        }
-
-        new ConcurrentProcessor(manager).runDemo();
-        System.out.println("\nTotal incidents now: " + manager.getAllIncidents().size());
+        // Launch the console menu to interact with the user
+        new ConsoleMenu(manager, fileManager, coordinator).start();
     }
 }

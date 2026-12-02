@@ -275,9 +275,15 @@ public class ConsoleMenu {
     private void generateReport() {
         try {
             fileManager.generateReport(REPORT_FILE, manager);
-            System.out.println("Report created: " + REPORT_FILE);
-            System.out.println("Completed: " + manager.getCompletedIncidents().size()
-                    + " | Pending: " + manager.getPendingIncidents().size());
+            System.out.println("\n--- COMPLETED INCIDENTS (" + manager.getCompletedIncidents().size() + ") ---");
+            for (RescueIncident i : manager.getCompletedIncidents()) {
+                System.out.println(i);
+            }
+            System.out.println("\n--- PENDING INCIDENTS (" + manager.getPendingIncidents().size() + ") ---");
+            for (RescueIncident i : manager.getPendingIncidents()) {
+                System.out.println(i);
+            }
+            System.out.println("\nReport saved: " + REPORT_FILE);
         } catch (FileOperationException e) {
             System.out.println("Error: " + e.getMessage());
         }

@@ -92,43 +92,51 @@ public class ConsoleMenu {
     // Asks the user for incident details and saves the new incident
     private void reportIncident() {
         System.out.println("\n--- Report New Incident ---");
-        String type = readText("Animal type (bird / reptile / mammal): ");
-        String species = readText("Species (e.g. crow, python): ");
-        String condition = readText("Condition (injured / trapped / displaced / abandoned): ");
-        String location = readText("Approximate location: ");
-        int count = readInt("Number of animals: ");
-        boolean danger = readYesNo("Immediate danger? (y/n): ");
-        String equipment = readText("Special requirements, comma separated (press Enter for none): ");
-        String contact = readText("Reporter contact details: ");
-
-        try {
-            Animal animal = AnimalFactory.create(type, species);
-            AnimalCondition animalCondition = AnimalCondition.fromString(condition);
-
-            // Validate before creating the ID
-            if (location.isBlank()) {
-                throw new MissingLocationException("A location is required");
+        while (true) {
+            String type = readText("Animal type (bird / reptile / mammal, or press Enter to cancel): ");
+            if (type.isEmpty()) {
+                System.out.println("Report cancelled. Nothing was saved.");
+                return;
             }
-            if (count < 1) {
-                throw new InvalidPriorityException("Number of animals must be at least 1");
+            String species = readText("Species (e.g. crow, python): ");
+            String condition = readText("Condition (injured / trapped / displaced / abandoned): ");
+            String location = readText("Approximate location: ");
+            int count = readInt("Number of animals: ");
+            boolean danger = readYesNo("Immediate danger? (y/n): ");
+            String equipment = readText("Special requirements, comma separated (press Enter for none): ");
+            String contact = readText("Reporter contact details: ");
+
+            try {
+                Animal animal = AnimalFactory.create(type, species);
+                AnimalCondition animalCondition = AnimalCondition.fromString(condition);
+
+                // Validate before creating the ID
+                if (location.isBlank()) {
+                    throw new MissingLocationException("A location is required");
+                }
+                if (count < 1) {
+                    throw new InvalidPriorityException("Number of animals must be at least 1");
+                }
+                if (contact.isBlank()) {
+                    throw new InvalidContactException("Reporter contact details are required");
+                }
+
+                RescueIncident incident = new RescueIncident(manager.generateIncidentId(), animal, animalCondition,
+                        location, count, danger, parseEquipment(equipment), contact);
+                manager.reportIncident(incident);
+
+                System.out.println("\nIncident reported. ID: " + incident.getIncidentId());
+                System.out.println("Priority: " + incident.getPriorityLevel() + " (score " + incident.getPriorityScore() + ")");
+                System.out.println("Status  : " + incident.getStatus());
+                System.out.println("Advice  : " + animal.getHandlingAdvice());
+
+                // Save right away so the new incident isn't lost if the app closes early
+                saveIncidents();
+                return;
+            } catch (RescueException e) {
+                System.out.println("Could not report the incident: " + e.getMessage());
+                System.out.println("Please enter the details again.");
             }
-            if (contact.isBlank()) {
-                throw new InvalidContactException("Reporter contact details are required");
-            }
-
-            RescueIncident incident = new RescueIncident(manager.generateIncidentId(), animal, animalCondition,
-                    location, count, danger, parseEquipment(equipment), contact);
-            manager.reportIncident(incident);
-
-            System.out.println("\nIncident reported. ID: " + incident.getIncidentId());
-            System.out.println("Priority: " + incident.getPriorityLevel() + " (score " + incident.getPriorityScore() + ")");
-            System.out.println("Status  : " + incident.getStatus());
-            System.out.println("Advice  : " + animal.getHandlingAdvice());
-
-            // Save right away so the new incident isn't lost if the app closes early
-            saveIncidents();
-        } catch (RescueException e) {
-            System.out.println("Could not report the incident: " + e.getMessage());
         }
     }
 
@@ -147,51 +155,73 @@ public class ConsoleMenu {
 
     // Finds one incident by its ID and shows all its details
     private void viewIncidentDetails() {
-        String id = readText("Incident ID: ");
-        try {
-            RescueIncident i = manager.getIncident(id);
-            System.out.println("\nIncident " + i.getIncidentId());
-            System.out.println("  Animal            : " + i.getAnimal() + " x" + i.getAnimalCount());
-            System.out.println("  Condition         : " + i.getCondition());
-            System.out.println("  Location          : " + i.getLocation());
-            System.out.println("  Immediate danger  : " + (i.isImmediateDanger() ? "Yes" : "No"));
-            System.out.println("  Special needs     : " + i.getRequiredEquipment());
-            System.out.println("  Reporter contact  : " + i.getReporterContact());
-            System.out.println("  Priority          : " + i.getPriorityLevel() + " (score " + i.getPriorityScore() + ")");
-            System.out.println("  Status            : " + i.getStatus());
+        RescueIncident i = askForIncident("Error: ");
+        if (i == null) {
+            return;
+        }
+        System.out.println("\nIncident " + i.getIncidentId());
+        System.out.println("  Animal            : " + i.getAnimal() + " x" + i.getAnimalCount());
+        System.out.println("  Condition         : " + i.getCondition());
+        System.out.println("  Location          : " + i.getLocation());
+        System.out.println("  Immediate danger  : " + (i.isImmediateDanger() ? "Yes" : "No"));
+        System.out.println("  Special needs     : " + i.getRequiredEquipment());
+        System.out.println("  Reporter contact  : " + i.getReporterContact());
+        System.out.println("  Priority          : " + i.getPriorityLevel() + " (score " + i.getPriorityScore() + ")");
+        System.out.println("  Status            : " + i.getStatus());
 
-            // Print "none" if no team has been assigned yet
-            System.out.println("  Assigned team     : " + (i.getAssignedTeamId().isEmpty() ? "none" : i.getAssignedTeamId()));
-            System.out.println("  Handling advice   : " + i.getAnimal().getHandlingAdvice());
-        } catch (RescueException e) {
-            System.out.println("Error: " + e.getMessage());
+        // Print "none" if no team has been assigned yet
+        System.out.println("  Assigned team     : " + (i.getAssignedTeamId().isEmpty() ? "none" : i.getAssignedTeamId()));
+        System.out.println("  Handling advice   : " + i.getAnimal().getHandlingAdvice());
+    }
+
+    // Asks for an incident ID until it exists, or returns null if the user presses Enter
+    private RescueIncident askForIncident(String errorPrefix) {
+        while (true) {
+            String id = readText("Incident ID (or press Enter to cancel): ");
+            if (id.isEmpty()) {
+                System.out.println("Cancelled.");
+                return null;
+            }
+            try {
+                return manager.getIncident(id);
+            } catch (RescueException e) {
+                System.out.println(errorPrefix + e.getMessage());
+            }
         }
     }
 
     // Asks for team details, registers the team, and saves it to the CSV file
     private void registerTeam() {
         System.out.println("\n--- Register Rescue Team ---");
-        String id = readText("Team ID: ");
-        String members = readText("Team members (comma separated): ");
-        String categories = readText("Animal categories (comma separated: bird, reptile, mammal): ");
-        String skills = readText("Rescue skills (comma separated, e.g. bird handling): ");
-        String equipment = readText("Available equipment (comma separated): ");
-        String status = readText("Status (available / assigned / unavailable): ");
-        int max = readInt("Maximum simultaneous incidents: ");
-
-        try {
-            // Convert each comma separated category name into an AnimalType enum
-            List<AnimalType> types = new ArrayList<>();
-            for (String text : splitByComma(categories)) {
-                types.add(AnimalType.fromString(text));
+        while (true) {
+            String id = readText("Team ID (or press Enter to cancel): ");
+            if (id.isEmpty()) {
+                System.out.println("Registration cancelled. No team was saved.");
+                return;
             }
-            RescueTeam team = new RescueTeam(id, splitByComma(members), types, splitByComma(skills),
-                    parseEquipment(equipment), TeamStatus.fromString(status), max);
-            manager.registerTeam(team);
-            System.out.println("Team " + team.getTeamId() + " registered.");
-            saveTeams();
-        } catch (RescueException e) {
-            System.out.println("Could not register the team: " + e.getMessage());
+            String members = readText("Team members (comma separated): ");
+            String categories = readText("Animal categories (comma separated: bird, reptile, mammal): ");
+            String skills = readText("Rescue skills (comma separated, e.g. bird handling): ");
+            String equipment = readText("Available equipment (comma separated): ");
+            String status = readText("Status (available / assigned / unavailable): ");
+            int max = readInt("Maximum simultaneous incidents: ");
+
+            try {
+                // Convert each comma separated category name into an AnimalType enum
+                List<AnimalType> types = new ArrayList<>();
+                for (String text : splitByComma(categories)) {
+                    types.add(AnimalType.fromString(text));
+                }
+                RescueTeam team = new RescueTeam(id, splitByComma(members), types, splitByComma(skills),
+                        parseEquipment(equipment), TeamStatus.fromString(status), max);
+                manager.registerTeam(team);
+                System.out.println("Team " + team.getTeamId() + " registered.");
+                saveTeams();
+                return;
+            } catch (RescueException e) {
+                System.out.println("Could not register the team: " + e.getMessage());
+                System.out.println("Please enter the details again.");
+            }
         }
     }
 
@@ -228,13 +258,16 @@ public class ConsoleMenu {
 
     // Shows matching teams for an incident and assigns the team the user picks
     private void assignTeam() {
-        String incidentId = readText("Incident ID: ");
+        RescueIncident incident = askForIncident("Could not assign the team: ");
+        if (incident == null) {
+            return;
+        }
+        String incidentId = incident.getIncidentId();
+        if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
+            System.out.println("Cannot assign: incident " + incidentId + " is already " + incident.getStatus());
+            return;
+        }
         try {
-            RescueIncident incident = manager.getIncident(incidentId);
-            if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
-                System.out.println("Cannot assign: incident " + incidentId + " is already " + incident.getStatus());
-                return;
-            }
             List<RescueTeam> suitable = manager.findSuitableTeams(incidentId);
             if (suitable.isEmpty()) {
                 System.out.println("No suitable team is available. The incident stays PENDING_ASSIGNMENT.");
@@ -244,30 +277,60 @@ public class ConsoleMenu {
             for (RescueTeam team : suitable) {
                 System.out.println("  " + team);
             }
+        } catch (RescueException e) {
+            System.out.println("Could not assign the team: " + e.getMessage());
+            return;
+        }
+
+        // Ask for the team again if the one entered is refused
+        while (true) {
             String teamId = readText("Enter the Team ID to assign (or press Enter to cancel): ");
             if (teamId.isEmpty()) {
                 System.out.println("Nothing assigned. The incident stays PENDING_ASSIGNMENT.");
                 return;
             }
-            coordinator.assignTeam(manager, incidentId, teamId);
-            // Save both files because assigning changes both the incident and the team's workload
-            saveAll();
-        } catch (RescueException e) {
-            System.out.println("Could not assign the team: " + e.getMessage());
+            try {
+                coordinator.assignTeam(manager, incidentId, teamId);
+                // Save both files because assigning changes both the incident and the team's workload
+                saveAll();
+                return;
+            } catch (RescueException e) {
+                System.out.println("Could not assign the team: " + e.getMessage());
+            }
         }
     }
 
     // Updates an incident's status and saves the data
     private void updateIncidentStatus() {
-        String id = readText("Incident ID: ");
-        String text = readText("New status (in_progress / completed): ");
+        while (true) {
+            String id = readText("Incident ID (or press Enter to cancel): ");
+            if (id.isEmpty()) {
+                System.out.println("Update cancelled.");
+                return;
+            }
+            String text = readText("New status (in_progress / completed): ");
+            try {
+                IncidentStatus newStatus = IncidentStatus.fromString(text);
+                manager.updateStatus(id, newStatus);
+                System.out.println("Incident " + id + " is now " + newStatus);
+                saveAll();
+                return;
+            } catch (RescueException e) {
+                System.out.println("Could not update the status: " + e.getMessage());
+                if (cannotBeUpdated(id)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    // True when the incident has no team yet or is already completed, so asking again would not help
+    private boolean cannotBeUpdated(String id) {
         try {
-            IncidentStatus newStatus = IncidentStatus.fromString(text);
-            manager.updateStatus(id, newStatus);
-            System.out.println("Incident " + id + " is now " + newStatus);
-            saveAll();
+            IncidentStatus status = manager.getIncident(id).getStatus();
+            return status == IncidentStatus.PENDING_ASSIGNMENT || status == IncidentStatus.COMPLETED;
         } catch (RescueException e) {
-            System.out.println("Could not update the status: " + e.getMessage());
+            return false;
         }
     }
 

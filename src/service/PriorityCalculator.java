@@ -1,5 +1,6 @@
 package service;
 
+import ExceptionClasses.InvalidPriorityException;
 import enums.PriorityLevel;
 import model.RescueIncident;
 
@@ -28,7 +29,11 @@ public class PriorityCalculator {
     }
 
     // Calculates the score and stores score + level inside the incident.
-    public void assess(RescueIncident incident) {
+    public void assess(RescueIncident incident) throws InvalidPriorityException {
+        if (incident.getCondition() == null || incident.getLocation() == null
+                || incident.getLocation().isBlank() || incident.getAnimalCount() < 1) {
+            throw new InvalidPriorityException("Priority cannot be worked out: condition, location or number of animals is not usable");
+        }
         int score = calculateScore(incident);
         incident.setPriority(score, classify(score));
     }

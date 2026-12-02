@@ -55,9 +55,13 @@ public class ConcurrentProcessor {
         ExecutorService pool = Executors.newFixedThreadPool(THREAD_COUNT);
         for (RescueIncident incident : incidents) {
             pool.submit(() -> {
-                calculator.assess(incident);
-                System.out.println("  [" + Thread.currentThread().getName() + "] " + incident.getIncidentId()
-                        + " -> " + incident.getPriorityLevel() + " (" + incident.getPriorityScore() + ")");
+                try {
+                    calculator.assess(incident);
+                    System.out.println("  [" + Thread.currentThread().getName() + "] " + incident.getIncidentId()
+                            + " -> " + incident.getPriorityLevel() + " (" + incident.getPriorityScore() + ")");
+                } catch (RescueException e) {
+                    System.out.println("  [" + Thread.currentThread().getName() + "] error: " + e.getMessage());
+                }
             });
         }
         finish(pool);

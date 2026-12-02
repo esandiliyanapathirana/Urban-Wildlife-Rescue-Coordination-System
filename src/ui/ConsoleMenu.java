@@ -5,6 +5,9 @@ import enums.AnimalCondition;
 import enums.AnimalType;
 import enums.TeamStatus;
 import ExceptionClasses.FileOperationException;
+import ExceptionClasses.InvalidContactException;
+import ExceptionClasses.InvalidPriorityException;
+import ExceptionClasses.MissingLocationException;
 import ExceptionClasses.RescueException;
 import io.FileManager;
 import model.*;
@@ -85,7 +88,7 @@ public class ConsoleMenu {
 
     // Menu actions
 
-    // Asks the user for incident details, saves it, and shows matching teams
+    // Asks the user for incident details and saves the new incident
     private void reportIncident() {
         System.out.println("\n--- Report New Incident ---");
         String type = readText("Animal type (bird / reptile / mammal): ");
@@ -98,9 +101,20 @@ public class ConsoleMenu {
         String contact = readText("Reporter contact details: ");
 
         try {
-            // Turn the user's text inputs into proper Animal and Condition objects
             Animal animal = AnimalFactory.create(type, species);
             AnimalCondition animalCondition = AnimalCondition.fromString(condition);
+
+            // Validate before creating the ID
+            if (location.isBlank()) {
+                throw new MissingLocationException("A location is required");
+            }
+            if (count < 1) {
+                throw new InvalidPriorityException("Number of animals must be at least 1");
+            }
+            if (contact.isBlank()) {
+                throw new InvalidContactException("Reporter contact details are required");
+            }
+
             RescueIncident incident = new RescueIncident(manager.generateIncidentId(), animal, animalCondition,
                     location, count, danger, parseEquipment(equipment), contact);
             manager.reportIncident(incident);
@@ -109,7 +123,6 @@ public class ConsoleMenu {
             System.out.println("Priority: " + incident.getPriorityLevel() + " (score " + incident.getPriorityScore() + ")");
             System.out.println("Status  : " + incident.getStatus());
             System.out.println("Advice  : " + animal.getHandlingAdvice());
-            showSuitableTeams(incident.getIncidentId());
 
             // Save right away so the new incident isn't lost if the app closes early
             saveIncidents();

@@ -68,10 +68,10 @@ public class IncidentManager {
     }
 
     // Main workflow for a brand new incident
-    public synchronized void reportIncident(RescueIncident incident) throws DuplicateIncidentException {
-        addIncident(incident);
+    public synchronized void reportIncident(RescueIncident incident) throws RescueException {
         calculator.assess(incident);
         incident.setStatus(IncidentStatus.PENDING_ASSIGNMENT);
+        addIncident(incident);
         AppLogger.info("Incident reported: " + incident.getIncidentId() + " priority="
                 + incident.getPriorityLevel() + " status=" + incident.getStatus());
     }

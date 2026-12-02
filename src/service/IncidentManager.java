@@ -169,6 +169,18 @@ public class IncidentManager {
 
     // Filtered Lists for UI and Reports
 
+    // Returns the incidents assigned to one team
+    public synchronized List<RescueIncident> getIncidentsForTeam(String teamId) throws RescueException {
+        getTeam(teamId); // Checks that the team exists
+        List<RescueIncident> list = new ArrayList<>();
+        for (RescueIncident i : getAllIncidents()) {
+            if (teamId.equals(i.getAssignedTeamId())) {
+                list.add(i);
+            }
+        }
+        return list;
+    }
+
     // Returns all incidents sorted by priority
     public synchronized List<RescueIncident> getAllIncidents() {
         List<RescueIncident> list = new ArrayList<>(incidents.values());

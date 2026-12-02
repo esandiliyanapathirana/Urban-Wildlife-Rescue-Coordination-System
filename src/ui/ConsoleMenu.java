@@ -54,7 +54,7 @@ public class ConsoleMenu {
                 case 3: viewIncidentDetails(); break;
                 case 4: registerTeam(); break;
                 case 5: viewTeams(); break;
-                case 6: searchTeams(); break;
+                case 6: viewAssignedIncidents(); break;
                 case 7: assignTeam(); break;
                 case 8: updateIncidentStatus(); break;
                 case 9: generateReport(); break;
@@ -79,7 +79,7 @@ public class ConsoleMenu {
         System.out.println(" 3. View incident details");
         System.out.println(" 4. Register rescue team");
         System.out.println(" 5. View rescue teams");
-        System.out.println(" 6. Search available teams for an incident");
+        System.out.println(" 6. View incidents assigned to a team");
         System.out.println(" 7. Assign rescue team");
         System.out.println(" 8. Update incident status (in progress / completed)");
         System.out.println(" 9. Generate rescue report");
@@ -208,11 +208,19 @@ public class ConsoleMenu {
         }
     }
 
-    // Finds and displays teams that can handle a given incident
-    private void searchTeams() {
-        String id = readText("Incident ID: ");
+    // Shows the incidents assigned to a team
+    private void viewAssignedIncidents() {
+        String teamId = readText("Team ID: ");
         try {
-            showSuitableTeams(id);
+            List<RescueIncident> list = manager.getIncidentsForTeam(teamId);
+            if (list.isEmpty()) {
+                System.out.println("No assigned incidents were found for team " + teamId);
+                return;
+            }
+            System.out.println("\n--- Incidents assigned to " + teamId + " ---");
+            for (RescueIncident incident : list) {
+                System.out.println(incident);
+            }
         } catch (RescueException e) {
             System.out.println("Error: " + e.getMessage());
         }

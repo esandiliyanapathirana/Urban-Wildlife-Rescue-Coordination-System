@@ -138,15 +138,33 @@ public class IncidentManager {
         AppLogger.info("Team " + teamId + " assigned to incident " + incidentId);
     }
 
-    // Marks an active incident as finished and frees up the assigned team
-    public synchronized void completeIncident(String incidentId) throws RescueException {
+    // Updates the status of an assigned incident
+    public synchronized void updateStatus(String incidentId, IncidentStatus newStatus) throws RescueException {
         RescueIncident incident = getIncident(incidentId);
-        if (incident.getStatus() != IncidentStatus.ASSIGNED) {
-            throw new RescueException("Only assigned incidents can be completed");
+
+        if (incident.getStatus() == IncidentStatus.PENDING_ASSIGNMENT) {
+            throw new RescueException("A team must be assigned to " + incidentId + " first");
         }
-        getTeam(incident.getAssignedTeamId()).completeIncident(); // Frees up the team
-        incident.setStatus(IncidentStatus.COMPLETED);
-        AppLogger.info("Incident completed: " + incidentId);
+        if (incident.getStatus() == IncidentStatus.COMPLETED) {
+            throw new RescueException("Incident " + incidentId + " is already completed");
+        }
+        if (newStatus != IncidentStatus.IN_PROGRESS && newStatus != IncidentStatus.COMPLETED) {
+            throw new RescueException("New status must be IN_PROGRESS or COMPLETED");
+        }
+
+        RescueTeam team = null;
+        if (newStatus == IncidentStatus.COMPLETED) {
+            team = getTeam(incident.getAssignedTeamId());
+        }
+        incident.setStatus(newStatus);
+        if (team != null) {
+            team.completeIncident(); // Frees up the team
+        }
+        AppLogger.info("Incident " + incidentId + " is now " + newStatus);
+    }
+
+    public synchronized void completeIncident(String incidentId) throws RescueException {
+        updateStatus(incidentId, IncidentStatus.COMPLETED);
     }
 
     // Filtered Lists for UI and Reports

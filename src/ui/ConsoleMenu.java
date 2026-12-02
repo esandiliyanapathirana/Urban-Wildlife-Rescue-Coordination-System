@@ -56,7 +56,7 @@ public class ConsoleMenu {
                 case 5: viewTeams(); break;
                 case 6: searchTeams(); break;
                 case 7: assignTeam(); break;
-                case 8: completeIncident(); break;
+                case 8: updateIncidentStatus(); break;
                 case 9: generateReport(); break;
                 case 10: runConcurrencyDemo(); break;
                 case 0:
@@ -81,7 +81,7 @@ public class ConsoleMenu {
         System.out.println(" 5. View rescue teams");
         System.out.println(" 6. Search available teams for an incident");
         System.out.println(" 7. Assign rescue team");
-        System.out.println(" 8. Update incident status (mark completed)");
+        System.out.println(" 8. Update incident status (in progress / completed)");
         System.out.println(" 9. Generate rescue report");
         System.out.println("10. Run concurrency demo");
         System.out.println(" 0. Save and exit");
@@ -249,13 +249,14 @@ public class ConsoleMenu {
         }
     }
 
-    // Marks an incident as done and saves the updated data
-    private void completeIncident() {
-        String id = readText("Incident ID to mark as completed: ");
+    // Updates an incident's status and saves the data
+    private void updateIncidentStatus() {
+        String id = readText("Incident ID: ");
+        String text = readText("New status (in_progress / completed): ");
         try {
-            manager.completeIncident(id);
-            System.out.println("Incident " + id + " marked as COMPLETED.");
-            // Save both files because finishing an incident frees up the assigned team
+            IncidentStatus newStatus = IncidentStatus.fromString(text);
+            manager.updateStatus(id, newStatus);
+            System.out.println("Incident " + id + " is now " + newStatus);
             saveAll();
         } catch (RescueException e) {
             System.out.println("Could not update the status: " + e.getMessage());

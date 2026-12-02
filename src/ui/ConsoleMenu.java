@@ -3,6 +3,7 @@ package ui;
 import concurrency.ConcurrentProcessor;
 import enums.AnimalCondition;
 import enums.AnimalType;
+import enums.IncidentStatus;
 import enums.TeamStatus;
 import ExceptionClasses.FileOperationException;
 import ExceptionClasses.InvalidContactException;
@@ -221,8 +222,25 @@ public class ConsoleMenu {
     private void assignTeam() {
         String incidentId = readText("Incident ID: ");
         try {
-            showSuitableTeams(incidentId);
-            String teamId = readText("Enter the Team ID to assign: ");
+            RescueIncident incident = manager.getIncident(incidentId);
+            if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
+                System.out.println("Cannot assign: incident " + incidentId + " is already " + incident.getStatus());
+                return;
+            }
+            List<RescueTeam> suitable = manager.findSuitableTeams(incidentId);
+            if (suitable.isEmpty()) {
+                System.out.println("No suitable team is available. The incident stays PENDING_ASSIGNMENT.");
+                return;
+            }
+            System.out.println("Suitable teams (lowest workload first):");
+            for (RescueTeam team : suitable) {
+                System.out.println("  " + team);
+            }
+            String teamId = readText("Enter the Team ID to assign (or press Enter to cancel): ");
+            if (teamId.isEmpty()) {
+                System.out.println("Nothing assigned. The incident stays PENDING_ASSIGNMENT.");
+                return;
+            }
             coordinator.assignTeam(manager, incidentId, teamId);
             // Save both files because assigning changes both the incident and the team's workload
             saveAll();

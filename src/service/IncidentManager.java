@@ -105,18 +105,26 @@ public class IncidentManager {
     // Validates all rules and assigns a rescue team to an incident
     public synchronized void assignTeam(String incidentId, String teamId) throws RescueException {
         RescueIncident incident = getIncident(incidentId);
-        RescueTeam team = getTeam(teamId);
 
-        // Rule checks before assignment is allowed:
-        if (incident.getStatus() == IncidentStatus.ASSIGNED || incident.getStatus() == IncidentStatus.COMPLETED) {
+        // Only pending incidents can be assigned
+        if (incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
             throw new RescueException("Incident " + incidentId + " is already " + incident.getStatus());
         }
-        if (!team.canHandle(incident.getAnimal().getType())) {
-            throw new InvalidTeamException("Team " + teamId + " cannot handle " + incident.getAnimal().getType());
-        }
+        RescueTeam team = getTeam(teamId);
+
+        // Check the team is available
         if (!team.isAvailable()) {
             throw new TeamUnavailableException("Team " + teamId + " is not available");
         }
+        // Check animal type and skill
+        if (!team.canHandle(incident.getAnimal().getType())) {
+            throw new InvalidTeamException("Team " + teamId + " cannot handle " + incident.getAnimal().getType());
+        }
+        String skill = incident.getAnimal().getRequiredSkill();
+        if (!team.hasSkill(skill)) {
+            throw new InvalidTeamException("Team " + teamId + " does not have the skill: " + skill);
+        }
+        // Check equipment
         if (!team.hasAllEquipment(incident.getRequiredEquipment())) {
             throw new MissingEquipmentException("Team " + teamId + " does not have the required equipment: "
                     + incident.getRequiredEquipment());
@@ -126,6 +134,7 @@ public class IncidentManager {
         team.assignIncident();
         incident.setAssignedTeamId(teamId);
         incident.setStatus(IncidentStatus.ASSIGNED);
+
         AppLogger.info("Team " + teamId + " assigned to incident " + incidentId);
     }
 

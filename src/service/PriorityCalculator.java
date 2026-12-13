@@ -21,6 +21,7 @@ public class PriorityCalculator {
         return score;
     }
 
+    // Turns the score into a level. 70 and above is Critical, 50 to 69 is High, 30 to 49 is Medium, below 30 is Low.
     public PriorityLevel classify(int score) {
         if (score >= 70) return PriorityLevel.CRITICAL;
         if (score >= 50) return PriorityLevel.HIGH;

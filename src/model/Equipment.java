@@ -1,5 +1,6 @@
 package model;
 
+// One piece of rescue equipment. Two items are the same if their names match, ignoring upper or lower case.
 public class Equipment {
     private final String name;
 

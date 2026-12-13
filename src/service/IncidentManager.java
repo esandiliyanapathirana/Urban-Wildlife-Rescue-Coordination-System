@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 //Manages all rescue incidents and rescue teams.
+// synchronized means only one thread can use these methods at a time, so the data stays correct.
 
 public class IncidentManager {
     // keeps items in the exact order they were added

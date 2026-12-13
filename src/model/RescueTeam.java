@@ -73,6 +73,7 @@ public class RescueTeam {
         status = TeamStatus.ASSIGNED;
     }
 
+    // Frees one slot. The team becomes available again when it has no incidents left.
     public synchronized void completeIncident() {
         if (currentIncidents > 0) {
             currentIncidents--;

@@ -2,6 +2,7 @@ package model;
 
 import enums.AnimalType;
 
+// Common base class for all animals. Bird, Mammal and Reptile extend this class.
 public abstract class Animal {
     private final AnimalType type;
     private final String species;
